@@ -1,0 +1,4 @@
+# Replace YOUR_USERNAME with your Linux username.
+# Run the health monitor every five minutes.
+
+*/5 * * * * cd /home/YOUR_USERNAME/projects/linux-health-monitor && /usr/bin/bash health-check.sh 80 85 >> logs/health-check.log 2>&1

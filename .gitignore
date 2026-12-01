@@ -1,0 +1,6 @@
+logs/
+troubleshooting/
+*.log
+*.log.*
+*.bin
+.env
