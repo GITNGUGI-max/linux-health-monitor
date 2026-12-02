@@ -1,0 +1,19 @@
+{
+    "AlarmName": "Portfolio-EC2-StatusCheck",
+    "AlarmDescription": "Detect EC2 status check failures",
+    "Namespace": "AWS/EC2",
+    "MetricName": "StatusCheckFailed",
+    "Dimensions": [
+        {
+            "Name": "InstanceId",
+            "Value": "YOUR_INSTANCE_ID"
+        }
+    ],
+    "Statistic": "Maximum",
+    "Period": 60,
+    "EvaluationPeriods": 2,
+    "DatapointsToAlarm": 2,
+    "Threshold": 1,
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "TreatMissingData": "missing"
+}

@@ -1,4 +1,13 @@
-# Replace YOUR_USERNAME with your Linux username.
-# Run the health monitor every five minutes.
+# Linux Health Monitor - AWS deployment
+# Replace the bucket name and paths before installation.
 
-*/5 * * * * cd /home/YOUR_USERNAME/projects/linux-health-monitor && /usr/bin/bash health-check.sh 80 85 >> logs/health-check.log 2>&1
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin:/snap/bin
+S3_BUCKET=YOUR_BUCKET_NAME
+AWS_REGION=af-south-1
+
+# Perform health checks every five minutes
+*/5 * * * * cd /home/ubuntu/linux-health-monitor && /bin/bash health-check.sh >> logs/health-check.log 2>&1
+
+# Upload compressed logs to S3 daily at 01:00 UTC
+0 1 * * * /bin/bash /home/ubuntu/linux-health-monitor/backup-logs.sh >> /home/ubuntu/linux-health-monitor/logs/backup.log 2>&1# Replace YOUR_USERNAME with your Linux username.

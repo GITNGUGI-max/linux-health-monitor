@@ -1,13 +1,18 @@
 #!/bin/bash
 
 app_name="Linux Health Monitor"
-version="1.2"
+version="1.3"
 health_status=0
 
 disk_threshold="${1:-80}"
 memory_threshold="${2:-85}"
 
-filesystems=("/" "/mnt/c")
+filesystems=("/")
+
+if mountpoint -q /mnt/c; then
+    filesystems+=("/mnt/c")
+fi
+
 hosts=("8.8.8.8" "1.1.1.1" "127.0.0.1")
 
 
@@ -56,6 +61,12 @@ check_disk() {
     local disk_percent
 
     disk_percent=$(df -P "$filesystem" | awk 'NR==2 {print $5}' | tr -d '%')
+
+    if ! [[ "$disk_percent" =~ ^[0-9]+$ ]]; then
+        log_message "ERROR:" "Unable to check filesystem $filesystem"
+	health_status=1
+	return 1
+    fi
 
     echo "Filesystem: $filesystem"
     echo "Current usage: $disk_percent%"
@@ -132,7 +143,7 @@ separator
 check_memory
 
 
-check_network "$host"
+check_network
 
 separator
 echo "OVERALL SYSTEM HEALTH"

@@ -1,52 +1,84 @@
+# AWS Cloud Infrastructure & Linux Health Monitor
 
+A lightweight cloud infrastructure monitoring and automated backup solution built with Bash and deployed on AWS EC2.
 
-**AWS Cloud Infrastructure & Linux Health Monitor**
-
-A cloud-based infrastructure monitoring and automated backup solution deployed on AWS EC2 using Bash, AWS CLI, IAM, S3 and CloudWatch.
-
-The solution performs automated disk, memory and network health checks, manages log retention using cron and logrotate, and securely uploads compressed backups to Amazon S3 using least-privilege IAM permissions. CloudWatch provides infrastructure monitoring, historical performance metrics and EC2 status-check alarms.
-
-Designed with security, reliability, automation and cost optimisation in mind.
+The project demonstrates practical cloud engineering, Linux system administration, infrastructure security, automation, observability and cost optimisation.
 
 ## Features
 
-- System information reporting
-- Filesystem and disk usage monitoring
-- Memory utilization monitoring
+- Automated Linux system health monitoring
+- Disk and memory utilisation checks
 - Network connectivity checks
 - Configurable warning thresholds
-- Command-line input validation
-- Timestamped logging
-- Health status reporting through exit codes
-- Automated monitoring using cron
-- Automatic log rotation and compression
+- Structured logging and exit codes
+- Cross-environment compatibility with Ubuntu and WSL
+- Automated execution using cron
+- Daily log rotation and compression
+- Secure Amazon S3 backups
+- Least-privilege IAM permissions
+- Automated S3 lifecycle management
+- CloudWatch infrastructure monitoring and alarms
+- Backup recovery and integrity testing
 
-## Technologies
+## Technology Stack
 
-- Ubuntu Linux
-- Bash
-- Cron
-- Systemd
-- Logrotate
-- ShellCheck
-- Git
+| Technology | Purpose |
+|---|---|
+| Ubuntu Linux | Operating system |
+| Bash | Monitoring and automation |
+| Cron | Task scheduling |
+| Logrotate | Log management |
+| Gzip | File compression |
+| AWS CLI | Cloud resource management |
+| AWS IAM | Authentication and authorisation |
+| Amazon EC2 | Compute infrastructure |
+| Amazon VPC | Cloud networking |
+| Amazon EBS | Persistent block storage |
+| Amazon S3 | Object storage and backups |
+| Amazon CloudWatch | Infrastructure monitoring |
+| Git and GitHub | Version control |
 
-## Project Structure
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Local Ubuntu - AWS CLI] --> B[AWS EC2 Ubuntu]
+    C[Internet Gateway] --> D[Public Subnet]
+    D --> E[Security Group]
+    E --> B
+    B --> F[Cron Scheduler]
+    F --> G[Bash Health Monitor]
+    G --> H[EBS Log Storage]
+    H --> I[Logrotate]
+    I --> J[Gzip Compression]
+    J --> K[AWS CLI Backup]
+    L[IAM Instance Role] -. Authorises .-> K
+    K --> M[Private S3 Bucket]
+    M --> N[30-Day Lifecycle Rule]
+    B --> O[CloudWatch Metrics]
+    O --> P[EC2 Status Check Alarm]
+```
+
+## Repository Structure
 
 ```text
 linux-health-monitor/
 ├── health-check.sh
+├── backup-logs.sh
 ├── config/
 │   ├── crontab.example
-│   └── logrotate.conf
+│   ├── logrotate.conf
+│   ├── s3-backup-policy.example.json
+│   ├── s3-lifecycle.json
+│   └── cloudwatch-alarm.example.json
 ├── docs/
-│   └── troubleshooting.md
+│   └── aws-architecture.md
 ├── examples/
 ├── .gitignore
 └── README.md
 ```
 
-## Installation
+## Getting Started
 
 Clone the repository:
 
@@ -55,18 +87,14 @@ git clone https://github.com/GITNGUGI-max/linux-health-monitor.git
 cd linux-health-monitor
 ```
 
-Create the logging directory and make the script executable:
+Configure executable permissions and create the log directory:
 
 ```bash
+chmod +x health-check.sh backup-logs.sh
 mkdir -p logs
-chmod +x health-check.sh
 ```
 
-Review the filesystems and network hosts configured in the script. The `/mnt/c` filesystem is specific to WSL environments and should be removed or replaced when running on a standard Linux server.
-
-## Usage
-
-Run the monitor with default thresholds:
+Run the health monitor:
 
 ```bash
 ./health-check.sh
@@ -75,142 +103,97 @@ Run the monitor with default thresholds:
 Run with custom disk and memory thresholds:
 
 ```bash
-./health-check.sh 75 85
+./health-check.sh 80 85
 ```
-
-Default thresholds:
-
-| Resource | Threshold |
-|---|---|
-| Disk usage | 80% |
-| Memory usage | 85% |
 
 ## Exit Codes
 
-| Code | Description |
+| Code | Meaning |
 |---|---|
 | 0 | All health checks passed |
-| 1 | One or more health issues detected |
-| 2 | Invalid threshold input |
+| 1 | Health warning or monitoring failure |
+| 2 | Invalid threshold arguments |
 
-## Example Output
+## AWS Deployment
 
-```text
-Linux Health Monitor - Version 1.2
+1. Prepare an Ubuntu EC2 instance with appropriate networking and security groups.
+2. Install Git and AWS CLI.
+3. Clone the repository.
+4. Create a private S3 bucket.
+5. Configure an EC2 IAM role using the provided permissions policy example.
+6. Configure cron and logrotate using the supplied templates.
+7. Apply the S3 lifecycle configuration.
+8. Configure the CloudWatch alarm using the supplied example.
 
-DISK HEALTH CHECK
-Current usage: 79%
-Warning threshold: 80%
-[OK:] Disk usage is normal
+Replace all environment-specific placeholders before applying configuration files.
 
-MEMORY HEALTH CHECK
-Current memory usage: 12%
-[OK:] Memory usage is normal
+## Running S3 Backups
 
-NETWORK HEALTH CHECK
-[OK:] 8.8.8.8 is reachable
-[OK:] 1.1.1.1 is reachable
+Ensure a non-empty rotated log exists at `logs/health-check.log.1`.
 
-OVERALL SYSTEM HEALTH
-[OK:] All health checks passed
-```
-
-## Automated Monitoring
-
-Ensure cron is installed and running.
+Configure the destination bucket and region:
 
 ```bash
-sudo systemctl enable --now cron
+export S3_BUCKET="YOUR_BUCKET_NAME"
+export AWS_REGION="af-south-1"
 ```
 
-Edit the user's crontab:
+Execute the backup script:
 
 ```bash
-crontab -e
+./backup-logs.sh
 ```
 
-Use the configuration provided in `config/crontab.example`, replacing the example paths and username with your own.
+The script compresses the rotated log, uploads it to S3 using the EC2 IAM role and removes the temporary compressed file.
 
-The monitor is configured to execute every five minutes.
+## Example Deployment Results
 
-## Log Management
+The solution was deployed alongside existing applications on an AWS t3.small EC2 instance.
 
-Monitoring results are stored in:
+| Metric | Observed Result |
+|---|---|
+| CPU utilisation | Approximately 4.4% average |
+| Memory utilisation | 41% |
+| Disk utilisation | 39% |
+| Network connectivity | All configured checks passed |
+| CPU credit balance | 576 |
+| EC2 status checks | All passed |
+| CloudWatch alarm | OK |
+| Backup compression | Approximately 90% reduction |
+| Backup recovery | Passed |
 
-```text
-logs/health-check.log
-```
+These measurements represent observations from the test environment rather than guaranteed performance.
 
-Follow monitoring results in real time:
+## Security Practices
 
-```bash
-tail -F logs/health-check.log
-```
+- Least-privilege IAM permissions
+- Temporary AWS credentials
+- Private S3 storage
+- Encryption at rest and in transit
+- Restricted SSH access
+- Secure log file permissions
+- Environment-based configuration
+- Exclusion of credentials and operational logs from Git
 
-The project includes a logrotate configuration that supports:
+## Cost Optimisation
 
-- Daily log rotation
-- Seven retained archives
-- Compression of older logs
-- Automatic creation of replacement log files
+The project reuses existing cloud infrastructure, compresses backup files, automatically expires old objects and uses basic CloudWatch monitoring to minimise additional AWS expenditure.
 
-Customize the paths, username and group in `config/logrotate.conf` before installing it in `/etc/logrotate.d/`.
+## Known Limitations
 
-## Testing and Validation
+The daily backup schedule is configured but awaits its first scheduled execution verification. The CloudWatch alarm is operational, but SNS notifications are not configured. The single-instance deployment is not highly available.
 
-Check Bash syntax:
+## Future Enhancements
 
-```bash
-bash -n health-check.sh
-```
-
-Perform static analysis:
-
-```bash
-shellcheck health-check.sh
-```
-
-Test invalid input:
-
-```bash
-./health-check.sh abc 85
-echo $?
-```
-
-Test health warnings:
-
-```bash
-./health-check.sh 75 5
-echo $?
-```
-
-## Practical Troubleshooting
-
-The project includes six simulated infrastructure incidents covering:
-
-- Service failure
-- File permission errors
-- Application port conflicts
-- Network and DNS failures
-- High disk usage
-- High memory usage
-
-See [Troubleshooting Documentation](docs/troubleshooting.md) for details.
-
-## Skills Demonstrated
-
-- Linux system administration
-- Bash scripting and automation
-- Infrastructure monitoring
-- Process and service management
-- Linux permissions and access control
-- Network troubleshooting
-- Resource utilization analysis
-- Scheduled task management
-- Logging and log management
+- Terraform infrastructure as code
+- GitHub Actions CI/CD
+- Amazon SNS notifications
+- Automated backup retries
+- Docker container health monitoring
+- CloudWatch Agent integration
 
 ## Author
 
-Daniel Maina Ngugi
+Cloud Engineering and Infrastructure Automation portfolio project.
 
-Built as a practical project to develop Linux administration, infrastructure automation and cloud engineering skills.
+GitHub: https://github.com/GITNGUGI-max

@@ -1,6 +1,11 @@
-logs/
 troubleshooting/
+logs/
 *.log
 *.log.*
 *.bin
+*.pem
+*.key
 .env
+.aws/
+*.tar.gz
+*.log.gz

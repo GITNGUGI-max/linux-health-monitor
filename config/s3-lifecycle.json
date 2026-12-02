@@ -1,0 +1,14 @@
+{
+    "Rules": [
+        {
+            "ID": "ExpireHealthMonitorBackups",
+            "Status": "Enabled",
+            "Filter": {
+                "Prefix": "portfolio-server/"
+            },
+            "Expiration": {
+                "Days": 30
+            }
+        }
+    ]
+}
