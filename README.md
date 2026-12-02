@@ -1,6 +1,12 @@
-# Linux Health Monitor
 
-A lightweight infrastructure monitoring and automation tool built using Bash on Ubuntu Linux. It monitors system resources, checks network connectivity, generates timestamped logs and automates health checks using cron.
+
+**AWS Cloud Infrastructure & Linux Health Monitor**
+
+A cloud-based infrastructure monitoring and automated backup solution deployed on AWS EC2 using Bash, AWS CLI, IAM, S3 and CloudWatch.
+
+The solution performs automated disk, memory and network health checks, manages log retention using cron and logrotate, and securely uploads compressed backups to Amazon S3 using least-privilege IAM permissions. CloudWatch provides infrastructure monitoring, historical performance metrics and EC2 status-check alarms.
+
+Designed with security, reliability, automation and cost optimisation in mind.
 
 ## Features
 
